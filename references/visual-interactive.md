@@ -1,18 +1,21 @@
-# 可视化互动课本工作台规范（Visual Interactive Textbook · v3.8）
+# 可视化互动课本工作台规范（Visual Interactive Textbook · v3.9）
 
-> 延迟加载：仅当用户选择**可视化互动课本**、要求**边讲边画/交互仿真白板**或要求生成**可点菜交互式网页讲义**时读取本文件。
+> 延迟加载：仅当用户选择**可视化互动课本（模式 4）**或要求生成**可点菜交互式网页讲义与单源双出 PDF**时读取本文件。若用户要在对话中实时边讲边画并随时 `▶ 继续 / ⏸ 暂停`，直接走当前 Harness 下的 [`./live-visual-tutoring.md`](./live-visual-tutoring.md)。
 
-本规范融合 **`Tasihi89/vibe-learning`** 的树状知识推进逻辑、分步动态白板（含 **`▶ 播讲 / ⏸ 暂停`** 断点冻结）、目录标色与实时大模型互动，以及 **`ai-tutor`** 的课本原序铁律、`L1` 零省略精讲、**双向公式导航**、**三源考纲对账 & 注意力三区预算**、**跨章关联桥**、**PDF 原生页内互跳 + L1/L3 双档直出** 与 **自动 QA 门禁**，打通电脑、iPad GoodNotes 与手机端三场景。
+本规范专注做好**100% 离线零部署、稳定可直接落地**的单文件互动学习工作台与高质量 A4 PDF 导出：结合树状知识推进逻辑、可折叠双侧栏、`📖 精学 / ⚡ 突击 / 🔁 复盘` 三态切换、公式悬停/双向跳转(`↩ B`)/角落钉住(`📌`)、**PDF 每节免翻页公式小抄 + `↑ 回目录` + `--from-save` 一键静默导出薄弱急救 PDF**、三源考纲对账及内置自动 QA 门禁。
 
 ---
 
-## 一、 两步走演进架构（共用同一套前端，零返工）
+## 一、 清晰的功能边界（不堆虚胖，保稳保好用）
 
-1. **Phase 1（零部署单文件工作台 · 默认内置）**：
-   - 通过 `scripts/render_interactive_tutor.py` 将结构化 JSON 编译为**零网络依赖的单文件 HTML**（内置自动 QA 门禁，失败非零退出），并支持 `--export-pdf --pdf-preset L1|L2|L3` 直接**单源双出**生成 A4 静态 PDF。
-   - **v3.8 完整能力**：**`📖 精学 / ⚡ 突击 / 🔁 复盘` 三态切换** + **分步白板 `▶ 播讲 / ⏸ 暂停`（`Space` 快捷键 + 进度条 + `💬 问这步`）** + **公式悬停预览/双向跳转返回栈(`↩ B`)/角落钉住(`📌`)** + **树状推进图 & 可折叠双侧栏** + **预计耗时与轻专注钟** + **行内 2 秒刮刮乐(`cloze-pill`) & 3 阶防剧透习题** + **遮罩自测(`M`) + 离线艾宾浩斯回炉队列 + 跨节随机辨模型抽测 + 考场题眼雷达** + **存档导出恢复 & 仅导出薄弱点急救 PDF**。
-2. **Phase 2（本地热插拔大模型桥接 · `tutor_local_server.py`）**：
-   - 右侧抽屉采用 **`📝 笔记与存档` | `🤖 实时问学长`** 双 Tab：前端自动探测 `http://127.0.0.1:8765/api/health`（兼容扩展 `window.AI_TUTOR_API`）。启动 `python3 scripts/tutor_local_server.py`（零外部 pip 依赖，支持 DeepSeek / OpenAI 兼容 / Gemini / 本地 Ollama）后，即可按 **`Space` 暂停白板或点击 `💬 问这步`** 当场向大模型追问或做费曼复述点评；未启动本地桥接时自动无缝退化为“一键复制上下文提示词到剪切板”。
+1. **100% 离线单文件 HTML 工作台（零后端、零 API Key）**：
+   - 通过 `scripts/render_interactive_tutor.py` 将结构化 JSON 编译为单文件 HTML（内置自动 QA 门禁）；
+   - 右侧栏聚焦**划词笔记 + 复习存档（`.json` 导出/恢复）**；白板支持 **`▶ 播讲 / ⏸ 暂停`（`Space`）**，点 **`💬 问这步`** 或划词问学长会一键复制精准上下文，直接粘回当前 Harness 主对话窗即可追问（不折腾本地后端服务器）；
+   - **关于 Canvas 动态仿真**：默认优先使用稳定、省 Token 的 **清晰 SVG 图示 + 分步白板**；仅当用户明确要求针对某节物理/数学实验定制滑块仿真时才按需编写 `lab_html`/`extra_script`。
+2. **高质量静态 A4 PDF 单源三出（告别单向跳页痛点）**：
+   - 支持 `--export-pdf --pdf-preset L1|L2|L3` 静默导出全解版/均衡版/突击版；
+   - 支持 **`--from-save <存档.json>`** 直接按你的红/黄薄弱标记与划词笔记，**静默一键生成 QA 校验通过的《薄弱急救 PDF》**；
+   - 每节开头自动汇总本节引用到的公式生成 **「📌 本节用到公式随手小抄（免翻页）」**，每节标题右上角自带 **`↑ 回目录`** 返程锚点，首页提示阅读器原生返回键（`Cmd+[` / `Alt+←` / GoodNotes 左上角返回）。
 
 ---
 
@@ -52,7 +55,7 @@ python3 scripts/render_interactive_tutor.py \
 * `source_reconcile` / `chapter_links` / `attention_tier` / `source_tags`: 三源考纲对账、跨章关联桥与三区注意力分级（详见 `references/slide-reconcile.md`）
 * `sections[i].est_min`: 整数，预计学习分钟数（如 `12`）
 
-### 交付前检查清单（v3.8 已内置自动门禁）
-1. 运行 `render_interactive_tutor.py`（及 `--export-pdf`）与 `build_course_hub.py` 会**自动调用 `qa_check_handout.run_auto_qa()`**；任何 `[JS-SYNTAX]`、`[BROKEN-DOM-ID]`、`[DUPLICATE-ID]`、`[BROKEN-EQ-ANCHOR]`、`[UNBALANCED-DIV]`、`[PRINT-LEAK]`、AI 腔、未渲染 LaTeX 或 PDF 损坏都会**当场拦停并非零退出**；
+### 交付前检查清单（v3.9 已内置自动门禁）
+1. 运行 `render_interactive_tutor.py`（及 `--export-pdf` / `--from-save`）与 `build_course_hub.py` 会**自动调用 `qa_check_handout.run_auto_qa()`**；任何 `[JS-SYNTAX]`、`[BROKEN-DOM-ID]`、`[DUPLICATE-ID]`、`[BROKEN-EQ-ANCHOR]`、`[UNBALANCED-DIV]`、`[PRINT-LEAK]`、AI 腔、未渲染 LaTeX 或 PDF 损坏都会**当场拦停并非零退出**；
 2. 如需单独复检，运行 `python3 scripts/qa_check_handout.py --file <互动课本.html>` 或附加 `--pdf <导出.pdf>` 确认 `[PASS]`；
-3. 若使用本地大模型问答面板，先另开终端运行 `python3 scripts/tutor_local_server.py`（未运行则自动回退到复制上下文剪贴板）。
+3. 按 `references/plain-language-spec.md` 的「零基础防跳步 4 条硬门槛」抽查最难 2 处推导，确认没有隐形跳步和单段堆公式。

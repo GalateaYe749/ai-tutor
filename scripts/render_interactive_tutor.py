@@ -1233,13 +1233,8 @@ def build_html(spec: dict) -> str:
       {bridge_html}
     </main>
 
-    <!-- Right Collapsible Sidebar: Notes & Live AI Chat Drawer -->
+    <!-- Right Collapsible Sidebar: Notes & Offline Study Assets -->
     <aside class="sidebar-right no-print" id="notesDrawer">
-      <div class="drawer-tabs">
-        <button type="button" class="drawer-tab active" id="tabBtnNotes">📝 笔记与存档</button>
-        <button type="button" class="drawer-tab" id="tabBtnChat">🤖 实时问{persona}</button>
-      </div>
-
       <div id="notesPane" class="active">
         <div class="sb-title">
           <span>📝 划词笔记与复习资产</span>
@@ -1247,7 +1242,7 @@ def build_html(spec: dict) -> str:
         </div>
         <div class="notes-scroll">
           <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px;">
-            在正文里<strong>鼠标划选任意文字或公式</strong>，即可弹出浮窗标亮、记笔记或问{persona}！
+            在正文里<strong>鼠标划选任意文字或公式</strong>，即可弹出浮窗标亮、记笔记，或一键复制上下文发回主对话问{persona}！
           </p>
           <div id="notesList"></div>
           <div id="emptyNotes" style="text-align:center;color:var(--muted);font-size:13px;padding:22px 10px;border:1px dashed var(--border);border-radius:10px;">
@@ -1261,24 +1256,6 @@ def build_html(spec: dict) -> str:
             <button type="button" class="btn" id="btnImportSave">📂 恢复存档</button>
           </div>
           <input type="file" id="importSaveInput" accept=".json" style="display:none;" />
-        </div>
-      </div>
-
-      <div id="chatPane">
-        <div class="chat-status" id="llmStatusPill">⚪ 离线直连模式（可一键复制上下文，或启动 tutor_local_server.py 页内直答）</div>
-        <div class="chat-chips">
-          <button type="button" class="btn-mini" id="chipAskStep">⏸ 问当前白板这步</button>
-          <button type="button" class="btn-mini" id="chipAskExample">💡 举个最简数字例</button>
-          <button type="button" class="btn-mini" id="chipAskQuiz">🧪 出1道防坑小题</button>
-        </div>
-        <div class="chat-msgs" id="chatMessages">
-          <div class="chat-msg assistant">
-            👋 播讲白板时随时按 <strong>Space 暂停</strong> 或点 <strong>💬 问这步</strong>，问题会自动带上当前节点、白板步骤与钉住的公式发给我！
-          </div>
-        </div>
-        <div class="chat-input-row">
-          <textarea id="chatInput" placeholder="输入哪步没看懂，直接发给{persona}…"></textarea>
-          <button type="button" class="btn btn-primary" id="btnChatSend">发送</button>
         </div>
       </div>
     </aside>
@@ -2027,8 +2004,7 @@ window.AITutorLab = {{
       const wbId = wbAsk.dataset.wb;
       const box = document.querySelector('.whiteboard-box[data-wb-id="' + wbId + '"]');
       const title = box?.querySelector(".wb-slide.active .wb-step-title")?.textContent?.trim() || "当前推导步骤";
-      openRightTab("chat");
-      sendLiveQuestion("⏸ 我停在了【" + title + "】，能再用更直白的话给我拆一下这一步怎么变过来的吗？", "");
+      copyQuestionContext("⏸ 我停在了【" + title + "】，能再用更直白的话给我拆一下这一步怎么变过来的吗？", "");
       return;
     }}
 
@@ -2081,76 +2057,8 @@ window.AITutorLab = {{
     }}, 6000);
   }}
 
-  // Right Drawer 2-tab switch + Local LLM Bridge (127.0.0.1:8765)
-  const LOCAL_BRIDGE_URL = "http://127.0.0.1:8765";
-  let bridgeStatus = {{ ok: false, provider: "offline", model: "" }};
-  const chatHistory = [];
-
-  function openRightTab(which) {{
-    state.rightCollapsed = false;
-    document.getElementById("tabBtnNotes").classList.toggle("active", which === "notes");
-    document.getElementById("tabBtnChat").classList.toggle("active", which === "chat");
-    document.getElementById("notesPane").classList.toggle("active", which === "notes");
-    document.getElementById("chatPane").classList.toggle("active", which === "chat");
-    saveState(); applyState();
-    if (which === "chat") probeLocalBridge();
-  }}
-  document.getElementById("tabBtnNotes").addEventListener("click", () => openRightTab("notes"));
-  document.getElementById("tabBtnChat").addEventListener("click", () => openRightTab("chat"));
-
-  async function probeLocalBridge() {{
-    const pill = document.getElementById("llmStatusPill");
-    if (!pill) return;
-    try {{
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 800);
-      const res = await fetch(LOCAL_BRIDGE_URL + "/api/health", {{ signal: ctrl.signal }});
-      clearTimeout(t);
-      if (res.ok) {{
-        const d = await res.json();
-        bridgeStatus = d;
-        pill.textContent = d.provider && d.provider !== "unconfigured"
-          ? ("🟢 本地大模型已连线：" + d.model)
-          : "🟡 本地服务已连（未检测到 API Key / Ollama，发问将显示指引与一键复制）";
-        return;
-      }}
-    }} catch (e) {{}}
-    bridgeStatus = {{ ok: false, provider: "offline", model: "" }};
-    pill.textContent = "⚪ 离线直连（提问会自动复制上下文发回主对话，或运行 tutor_local_server.py 页内直答）";
-  }}
-
-  function appendChatBubble(role, text, quoteCtx) {{
-    const wrap = document.getElementById("chatMessages");
-    const div = document.createElement("div");
-    div.className = "chat-msg " + role;
-    const body = document.createElement("div");
-    body.style.whiteSpace = "pre-wrap";
-    body.textContent = text;
-    div.appendChild(body);
-    if (role === "assistant") {{
-      const act = document.createElement("div");
-      act.className = "chat-msg-actions";
-      const saveBtn = document.createElement("button");
-      saveBtn.type = "button";
-      saveBtn.className = "btn-mini";
-      saveBtn.textContent = "📌 存进笔记";
-      saveBtn.addEventListener("click", () => {{
-        const curSec = SEC_META.find(s => s.id === state.activeNode);
-        state.notes.unshift({{
-          id: Date.now(), sec: curSec ? (curSec.code + " " + curSec.short) : "实时答疑",
-          quote: (quoteCtx || "页内实时提问").slice(0, 90), body: "🤖 " + text,
-          time: new Date().toLocaleTimeString([], {{ hour: "2-digit", minute: "2-digit" }})
-        }});
-        saveState(); renderNotes(); showToast("已存入笔记区！");
-      }});
-      act.appendChild(saveBtn);
-      div.appendChild(act);
-    }}
-    wrap.appendChild(div);
-    wrap.scrollTop = wrap.scrollHeight;
-  }}
-
-  async function sendLiveQuestion(question, quoteText) {{
+  // Clean offline context packer (copies section + step + pinned formulas to paste straight into Harness / AI chat)
+  async function copyQuestionContext(question, quoteText) {{
     const q = (question || "").trim();
     if (!q) return;
     const curSec = SEC_META.find(s => s.id === state.activeNode);
@@ -2158,56 +2066,10 @@ window.AITutorLab = {{
     const activeSecEl = document.getElementById(state.activeNode);
     const stepTitle = activeSecEl?.querySelector(".wb-slide.active .wb-step-title")?.textContent?.trim() || "";
     const pinnedLabels = state.pinnedEqs.map(id => FORMULAS_MAP[id]?.label || id).join("；");
-
-    appendChatBubble("user", q);
-    chatHistory.push({{ role: "user", content: q }});
-
-    if (window.AI_TUTOR_API && typeof window.AI_TUTOR_API.askSelection === "function") {{
-      try {{
-        const ans = await window.AI_TUTOR_API.askSelection({{ section: secLabel, stepTitle, pinned: pinnedLabels, quote: quoteText, prompt: q, persona: PERSONA }});
-        chatHistory.push({{ role: "assistant", content: ans }});
-        appendChatBubble("assistant", ans, quoteText || q);
-        return;
-      }} catch (e) {{}}
-    }}
-
-    await probeLocalBridge();
-    if (bridgeStatus.ok) {{
-      try {{
-        const res = await fetch(LOCAL_BRIDGE_URL + "/api/ask", {{
-          method: "POST",
-          headers: {{ "Content-Type": "application/json" }},
-          body: JSON.stringify({{ section: secLabel, stepTitle, pinned: pinnedLabels, quote: quoteText, prompt: q, persona: PERSONA, history: chatHistory.slice(-6) }})
-        }});
-        const d = await res.json();
-        if (d && d.answer) {{
-          chatHistory.push({{ role: "assistant", content: d.answer }});
-          appendChatBubble("assistant", d.answer, quoteText || q);
-          return;
-        }}
-      }} catch (e) {{}}
-    }}
-
-    const packed = `我在学【${{secLabel}}】${{stepTitle ? "（停在：" + stepTitle + "）" : ""}}${{quoteText ? "，划选：“" + quoteText + "”" : ""}}。问题：${{q}}（请按${{PERSONA}}风格大白话简短讲透）`;
+    const packed = `我在学【${{secLabel}}】${{stepTitle ? "（停在：" + stepTitle + "）" : ""}}${{pinnedLabels ? "，钉住公式：" + pinnedLabels : ""}}${{quoteText ? "，划选：“" + quoteText + "”" : ""}}。问题：${{q}}（请按${{PERSONA}}风格大白话一步步讲透，别跳步）`;
     try {{ await navigator.clipboard.writeText(packed); }} catch (e) {{}}
-    appendChatBubble("assistant", "📋 已打包当前上下文并复制到剪贴板（直接粘贴回主 AI 对话框提问就行）：\\n\\n" + packed, quoteText || q);
+    showToast("📋 已复制当前步骤与公式上下文，直接粘贴回主 AI 对话窗即可追问！");
   }}
-
-  document.getElementById("btnChatSend").addEventListener("click", () => {{
-    const inp = document.getElementById("chatInput");
-    const val = inp.value; inp.value = "";
-    sendLiveQuestion(val, "");
-  }});
-  document.getElementById("chatInput").addEventListener("keydown", (e) => {{
-    if (e.key === "Enter" && !e.shiftKey) {{ e.preventDefault(); document.getElementById("btnChatSend").click(); }}
-  }});
-  document.getElementById("chipAskStep").addEventListener("click", () => {{
-    const box = document.getElementById(state.activeNode)?.querySelector(".whiteboard-box");
-    const step = box?.querySelector(".wb-slide.active .wb-step-title")?.textContent?.trim() || "本节主干";
-    sendLiveQuestion("请把【" + step + "】拆得更细一点，为什么这一步能成立？", "");
-  }});
-  document.getElementById("chipAskExample").addEventListener("click", () => sendLiveQuestion("给这个知识点举 1 个最小数字的直观例子让我算一下", ""));
-  document.getElementById("chipAskQuiz").addEventListener("click", () => sendLiveQuestion("就我当前看的内容出 1 道最容易踩坑的选择/填空小题，先别给答案", ""));
 
   document.getElementById("btnViewTree").addEventListener("click", () => {{ state.viewMode = "tree"; saveState(); applyState(); }});
   document.getElementById("btnViewScroll").addEventListener("click", () => {{ state.viewMode = "scroll"; saveState(); applyState(); }});
@@ -2406,8 +2268,7 @@ window.AITutorLab = {{
 
   document.getElementById("actAsk").addEventListener("click", async () => {{
     pop.style.display = "none";
-    openRightTab("chat");
-    sendLiveQuestion("请用大白话+1个最简例子给我讲透上面划选这段到底在说啥", pendingSelText);
+    copyQuestionContext("请用大白话+1个最简例子给我讲透上面划选这段到底在说啥", pendingSelText);
   }});
 
   document.getElementById("btnClearNotes").addEventListener("click", () => {{
@@ -2497,6 +2358,20 @@ PDF_EXTRA_HEAD = """<style>
   .est-badge { font-size: 11px; color: #4b5563; background: #f3f4f6; padding: 1px 7px; border-radius: 999px; margin-left: 4px; }
   .bridge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .bridge-grid ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; }
+  .pdf-back-toc {
+    float: right; font-size: 11px; font-weight: 600; color: #2563eb; text-decoration: none;
+    background: #eff6ff; border: 1px solid #bfdbfe; padding: 1px 8px; border-radius: 999px;
+  }
+  .pdf-eq-strip {
+    background: #fffbeb; border: 1px solid #fde68a; border-left: 3.5px solid #d97706;
+    border-radius: 8px; padding: 8px 12px; margin: 8px 0 12px; font-size: 12.5px;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .pdf-eq-strip-title { font-weight: 700; color: #b45309; margin-bottom: 4px; font-size: 12px; }
+  .pdf-eq-strip-item { margin: 3px 0; line-height: 1.55; }
+  .pdf-eq-strip-item a { color: #6d28d9; font-weight: 700; text-decoration: none; border-bottom: 1px dashed #7c3aed; }
+  .pdf-notes-item { border-bottom: 1px dashed #e2e8f0; padding: 6px 0; font-size: 12.5px; }
+  .pdf-notes-item:last-child { border-bottom: none; }
 </style>"""
 
 
@@ -2520,7 +2395,12 @@ def render_pdf_toc(active_secs: list[dict], formulas: list[dict], *, include_eq_
             f'<a class="eq-pill" href="#{html.escape(f["id"])}">📐 {html.escape(f.get("label", "").split("·")[0].strip())}</a>'
             for f in formulas
         )
-        eq_links = f'<div style="font-size:12px;color:#4b5563;margin-top:8px;"><strong>公式页内直达索引</strong>（支持 iPad GoodNotes / 预览直接点击跳转，用阅读器“返回上一视图”即可回原题）：</div><div class="pdf-toc-grid">{eq_pills}</div>'
+        eq_links = (
+            '<div style="font-size:12px;color:#4b5563;margin-top:8px;">'
+            '<strong>公式页内直达索引</strong>（每节开头已自带“免翻页随手公式小抄”，点公式号可直达原推导；'
+            '每节右上角均有 <strong>↑ 回目录</strong>，也可按阅读器原生返回键：Mac 预览 <code>Cmd+[</code> ｜ Win/Adobe <code>Alt+←</code> ｜ GoodNotes 左上角返回）：'
+            f'</div><div class="pdf-toc-grid">{eq_pills}</div>'
+        )
     return (
         '<div class="card card-origin" id="pdf-toc">'
         '<div class="card-title">📑 本份 PDF 目录与公式页内跳转索引（点击直达）</div>'
@@ -2550,13 +2430,62 @@ def _resolve_pdf_sec_mode(sec: dict, pdf_preset: str) -> str:
     return "skip"
 
 
-def build_print_pdf_html(spec: dict, pdf_preset: str = "L1") -> str:
+def _render_pdf_eq_strip(
+    body_html: str,
+    formulas_by_id: dict[str, dict],
+    own_sec_id: str,
+    *,
+    include_self: bool = False,
+) -> str:
+    """Auto-collect formulas referenced inside a section so PDF readers don't have to flip pages."""
+    refs = []
+    seen: set[str] = set()
+    for eq_id in re.findall(r'data-eq="([^"]+)"', body_html):
+        if eq_id in seen or eq_id not in formulas_by_id:
+            continue
+        f = formulas_by_id[eq_id]
+        if not include_self and f.get("sec_id") == own_sec_id:
+            continue
+        seen.add(eq_id)
+        refs.append(f)
+    if not refs:
+        return ""
+    items = []
+    for f in refs[:6]:
+        fid = html.escape(f["id"])
+        lbl = html.escape(f.get("label", fid).split("·")[0].strip())
+        math_html = render_offline_math(f.get("formula_math", ""))
+        meaning = render_offline_math(f.get("meaning", ""))
+        items.append(f'<div class="pdf-eq-strip-item"><a href="#{fid}">{lbl}</a>：{math_html} <span style="color:#6b7280;">（{meaning}）</span></div>')
+    return (
+        '<div class="pdf-eq-strip">'
+        '<div class="pdf-eq-strip-title">📌 本节用到公式随手小抄（免翻页直接看，点公式号可直达原推导）</div>'
+        + "".join(items)
+        + "</div>"
+    )
+
+
+def build_print_pdf_html(spec: dict, pdf_preset: str = "L1", save_data: dict | None = None) -> str:
     """Build a clean static A4 print-ready HTML from the SAME JSON spec (Single Source of Truth!)."""
     title = f"{spec.get('course', '')} · {spec.get('title', '')}".strip(" ·")
-    preset_label = {"L1": "L1 零基础保姆全解版", "L2": "L2 均衡提分精讲版", "L3": "L3 考前极速突击精简版"}.get(pdf_preset, pdf_preset)
-    subtitle = f"{preset_label} ｜ 点击页首目录或正文紫色公式号即可页内跳转"
+    if save_data is not None:
+        preset_label = "🎯 个人薄弱点急救 PDF（基于学习存档自动筛出）"
+    else:
+        preset_label = {"L1": "L1 零基础保姆全解版", "L2": "L2 均衡提分精讲版", "L3": "L3 考前极速突击精简版"}.get(pdf_preset, pdf_preset)
+    subtitle = f"{preset_label} ｜ 每节内置免翻页公式小抄 + 点击右上角 ↑ 回目录"
     formulas = spec.get("formulas", [])
+    formulas_by_id = {f["id"]: f for f in formulas if f.get("id")}
     sections = spec.get("sections", [])
+
+    weak_sec_ids: set[str] | None = None
+    if save_data is not None:
+        colors = save_data.get("colors") or {}
+        weak_sec_ids = {sid for sid, c in colors.items() if c in ("red", "amber")}
+        for item in (save_data.get("srs") or {}).values():
+            if isinstance(item, dict) and item.get("sec_id"):
+                weak_sec_ids.add(item["sec_id"])
+        if not weak_sec_ids:
+            weak_sec_ids = {s["id"] for s in sections if "S" in {g.upper() for g in (s.get("grades") or [])}}
 
     # Map every formula to its home section so we can ensure native PDF id anchors exist even in overview/L3 mode
     sec_to_all_eqs: dict[str, list[str]] = {}
@@ -2567,10 +2496,18 @@ def build_print_pdf_html(spec: dict, pdf_preset: str = "L1") -> str:
 
     active_secs: list[dict] = []
     sec_blocks: list[str] = []
+    present_anchor_ids: set[str] = set()
+    referenced_eq_ids: set[str] = set()
+
     for sec in sections:
-        mode = _resolve_pdf_sec_mode(sec, pdf_preset)
-        if mode == "skip":
-            continue
+        if weak_sec_ids is not None:
+            if sec["id"] not in weak_sec_ids:
+                continue
+            mode = "full"
+        else:
+            mode = _resolve_pdf_sec_mode(sec, pdf_preset)
+            if mode == "skip":
+                continue
         active_secs.append(sec)
         sid = html.escape(sec["id"])
         code = html.escape(sec.get("code", ""))
@@ -2578,25 +2515,68 @@ def build_print_pdf_html(spec: dict, pdf_preset: str = "L1") -> str:
         meta_chips = render_attention_and_sources(sec)
         raw = sec.get("full_html" if mode == "full" else "overview_html", "")
         body = render_offline_math(_strip_interactive_controls(raw))
+        eq_strip = _render_pdf_eq_strip(body, formulas_by_id, sec["id"], include_self=(sec["id"] == "sec-exercises" or mode == "overview"))
 
         # Ensure native HTML id anchors exist once per formula belonging to this section
         anchor_ids = sec_to_all_eqs.get(sec["id"], []) if mode == "overview" else (sec.get("eq_anchors") or [])
         anchors_html = "".join(f'<span id="{html.escape(aid)}"></span>' for aid in anchor_ids if f'id="{aid}"' not in body)
+        for aid in anchor_ids:
+            present_anchor_ids.add(aid)
+        for existing_id in re.findall(r'(?<![A-Za-z0-9_-])id="([^"]+)"', body):
+            present_anchor_ids.add(existing_id)
+        for ref_id in re.findall(r'data-eq="([^"]+)"', body):
+            referenced_eq_ids.add(ref_id)
+
         sec_blocks.append(
             f'<div class="topic-block" id="{sid}">{anchors_html}'
-            f'<h2>{code} {stitle} {render_grades(sec.get("grades", []))} {meta_chips}</h2>'
-            f"{body}</div>"
+            f'<h2><a class="pdf-back-toc" href="#pdf-toc">↑ 回目录</a>{code} {stitle} {render_grades(sec.get("grades", []))} {meta_chips}</h2>'
+            f"{eq_strip}{body}</div>"
         )
 
+    chain_block = f'<div class="card card-chain"><div class="card-title">🧭 整章逻辑演化链</div>{render_offline_math(spec.get("chain_html", ""))}</div>'
+    triggers_block = render_triggers_table(spec.get("triggers", []))
+    for extra_chunk in (chain_block, triggers_block):
+        for ref_id in re.findall(r'(?:data-eq="|href="#)([^"]+)"', extra_chunk):
+            if ref_id in formulas_by_id:
+                referenced_eq_ids.add(ref_id)
+
+    # In weak-only rescue PDFs, provide a compact anchor card for any formula whose home section was filtered out
+    missing_eqs = [formulas_by_id[eid] for eid in sorted(referenced_eq_ids) if eid not in present_anchor_ids and eid in formulas_by_id]
+    rescue_eq_card = ""
+    if missing_eqs:
+        rows = "".join(
+            f'<div class="pdf-eq-strip-item" id="{html.escape(f["id"])}"><strong>{html.escape(f.get("label", f["id"]))}</strong>：'
+            f'{render_offline_math(f.get("formula_math", ""))} — {render_offline_math(f.get("meaning", ""))}'
+            f'{" ｜ ⚠️ " + render_offline_math(f.get("pitfall", "")) if f.get("pitfall") else ""}</div>'
+            for f in missing_eqs
+        )
+        rescue_eq_card = f'<div class="card card-formula"><div class="card-title"><a class="pdf-back-toc" href="#pdf-toc">↑ 回目录</a>📌 关联前置公式速查（免回翻课本）</div>{rows}</div>'
+        for f in missing_eqs:
+            present_anchor_ids.add(f["id"])
+
+    toc_formulas = [f for f in formulas if f.get("id") in present_anchor_ids]
+    notes_card = ""
+    if save_data and (save_data.get("notes") or []):
+        n_rows = "".join(
+            f'<div class="pdf-notes-item"><strong>[{html.escape(str(n.get("sec", "")))}]</strong> '
+            f'<span style="color:#6b7280;">“{html.escape(str(n.get("quote", "")))}”</span> → {html.escape(str(n.get("body", "")))}</div>'
+            for n in save_data["notes"]
+        )
+        notes_card = f'<div class="card card-origin"><div class="card-title"><a class="pdf-back-toc" href="#pdf-toc">↑ 回目录</a>📝 我的划词笔记汇总（共 {len(save_data["notes"])} 条）</div>{n_rows}</div>'
+
     parts = [
-        render_pdf_toc(active_secs, formulas, include_eq_pills=True),
-        f'<div class="card card-chain"><div class="card-title">🧭 整章逻辑演化链</div>{render_offline_math(spec.get("chain_html", ""))}</div>',
+        render_pdf_toc(active_secs, toc_formulas, include_eq_pills=True),
+        chain_block,
         render_source_reconcile(spec),
-        render_triggers_table(spec.get("triggers", [])),
+        triggers_block,
     ]
-    if pdf_preset != "L3":
+    if pdf_preset != "L3" and save_data is None:
         parts.append(render_symbol_table(spec.get("symbols", [])))
+    if rescue_eq_card:
+        parts.append(rescue_eq_card)
     parts.extend(sec_blocks)
+    if notes_card:
+        parts.append(notes_card)
     parts.append(render_chapter_links(spec.get("chapter_links") or {}))
 
     return PDF_HTML_TEMPLATE.format(
@@ -2613,6 +2593,7 @@ def main() -> int:
     parser.add_argument("--output", default=None, help="Output .html path.")
     parser.add_argument("--export-pdf", default=None, help="Optional: also render a static A4 PDF from the same JSON spec (Single Source of Truth!).")
     parser.add_argument("--pdf-preset", choices=["L1", "L2", "L3"], default="L1", help="Preset thickness for --export-pdf: L1 full, L2 balanced, L3 exam sprint.")
+    parser.add_argument("--from-save", default=None, help="Optional: path to exported student archive .json to generate a silent Weak-Only Rescue A4 PDF.")
     parser.add_argument("--no-qa", action="store_true", help="Skip automatic post-compile QA inspection.")
     args = parser.parse_args()
 
@@ -2620,6 +2601,14 @@ def main() -> int:
     if not spec_path.is_file():
         print(f"[ERROR] Spec JSON not found: {spec_path}", file=sys.stderr)
         return 1
+
+    save_data = None
+    if args.from_save:
+        save_path = Path(args.from_save).expanduser().resolve()
+        if not save_path.is_file():
+            print(f"[ERROR] Save archive JSON not found: {save_path}", file=sys.stderr)
+            return 1
+        save_data = json.loads(save_path.read_text(encoding="utf-8"))
 
     from qa_check_handout import run_auto_qa  # noqa: E402
 
@@ -2637,13 +2626,14 @@ def main() -> int:
         pdf_path = Path(args.export_pdf).expanduser().resolve()
         pdf_path.parent.mkdir(parents=True, exist_ok=True)
         tmp_html = pdf_path.with_suffix(".print.html")
-        tmp_html.write_text(build_print_pdf_html(spec, pdf_preset=args.pdf_preset), encoding="utf-8")
+        tmp_html.write_text(build_print_pdf_html(spec, pdf_preset=args.pdf_preset, save_data=save_data), encoding="utf-8")
         pdf_ok = render_pdf(tmp_html, pdf_path, wait_js=False)
+        mode_tag = "WEAK-RESCUE" if save_data is not None else args.pdf_preset
         if pdf_ok:
-            print(f"Saved Single-Source A4 PDF ({args.pdf_preset}): {pdf_path} ({pdf_path.stat().st_size} bytes)")
+            print(f"Saved Single-Source A4 PDF ({mode_tag}): {pdf_path} ({pdf_path.stat().st_size} bytes)")
         else:
             print(f"[INFO] Static print HTML saved at {tmp_html}; open and Cmd/Ctrl+P -> Save as PDF.")
-        if not args.no_qa and not run_auto_qa(tmp_html, pdf_path=(pdf_path if pdf_ok else None), no_glossary=(args.pdf_preset == "L3")):
+        if not args.no_qa and not run_auto_qa(tmp_html, pdf_path=(pdf_path if pdf_ok else None), no_glossary=(args.pdf_preset == "L3" or save_data is not None)):
             return 1
     return 0
 

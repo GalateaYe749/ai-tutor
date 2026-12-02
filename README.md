@@ -8,13 +8,13 @@
 
 ---
 
-## 核心特性（v3.8 自动质检门禁 + 播讲暂停与实时问学长 + 三源对账双出）
+## 核心特性（v3.9 去虚胖写实版：防跳步详解 + PDF免翻页小抄与薄弱急救 + 三源对账 + Harness播讲）
 
 1. **四模式 + 讲义“先亮菜单、再个性化点菜” + 透明 S/A/B/C 分级（绝不黑箱乱删！）**
-   - **`1` 突击考试互动** / **`2` 平时深学** / **`3` 直出个性化定制讲义** / **`4` 可视化互动课本（树状推进 + `▶播讲/⏸暂停` + 公式互跳 + 三态防冗余 + 实时问学长 + 离线间隔重复）**；
-   - 按 **`出题频率 × 理解必要性`** 透明贴标：`🔴S高频必考`、`🟡A中频常考与思考题`、`🔵B理解地基(零基础禁删)`、`⚪C低频选考(由用户定留跳)`；支持上传**老师 PPT + 往年真题**跑三源对账与注意力三区预算；
-   - **出讲义前强制“点菜闸门” + 严格按课本原序**：所有小节、子考点与原例题严格按课本 `§X.1 → §X.2 → §X.3…` 原序排布（不擅自合并或打乱节号），先亮清全章知识点重要度清单与配套模块开关（**《新符号读音词典》**、推导展开度、思考题、课后题详略、便利贴、速记卡），支持逐块自由混排 **`精讲 / 概览 / 跳过`**，也支持 `L1/L2/L3` 一键预设，生成后在首页透明回显定制清单；
-   - **可视化互动课本工作台（`render_interactive_tutor.py` v3.8）**：零网络依赖单文件 HTML，自带 **`📖 精学 / ⚡ 突击 / 🔁 复盘`** 三态切换、4 列分枝 SVG 知识树地图、**分步白板 `▶ 播讲 / ⏸ 暂停`（`Space` 快捷键 + `💬 问这步`）**、**2-Tab 右侧抽屉（`📝 笔记存档` | `🤖 实时问学长`，接 `tutor_local_server.py` 直连大模型，离线自动回退剪贴板）**、可折叠双侧栏（`◧ 目录` / `◨ 笔记`默认收起 / `🧘 专注`）、**公式悬停预览/双向跳转返回(`↩ B`)/角落钉住(`📌`)**、行内 2 秒刮刮乐与 3 阶防剧透习题、**遮罩自测(`M`) + 离线艾宾浩斯回炉队列 + 跨节随机辨模型抽测 + ⚡ 题眼雷达**、存档导出恢复、`--export-pdf --pdf-preset L1|L2|L3` 单源双出及 **CourseHub 多章工作台（`build_course_hub.py`）**！
+   - **`1` 突击考试互动** / **`2` 平时深学** / **`3` 直出个性化定制讲义** / **`4` 可视化互动课本（100% 离线单文件 + 公式互跳 + 三态防冗余 + 间隔重复）**；
+   - **保留并强化「课本 × 老师 PPT × 往年真题」三源对账**：一起上传材料自动标清 `📍PPT+真题共识 / 🔥真题独有 / ⚡师讲独有 / 📖仅教材拓展` 与注意力三区预算；
+   - **Harness 原生边讲边画（借鉴 `vibe-learning`）**：在 Antigravity / Claude Code / Cursor / 网页端等主对话里按 `▶ 继续 / ⏸ 暂停` 一步一图推进、随时打断追问当场改图（不强求离线 HTML 搭本地服务器）；
+   - **可视化互动课本工作台（`render_interactive_tutor.py` v3.9）**：零网络依赖单文件 HTML，自带 **`📖 精学 / ⚡ 突击 / 🔁 复盘`** 三态切换、4 列分枝 SVG 知识树地图、**分步白板 `▶ 播讲 / ⏸ 暂停`（`Space` + `💬 一键复制上下文问主对话`）**、可折叠双侧栏（`◧ 目录` / `◨ 笔记`默认收起 / `🧘 专注`）、**公式悬停预览/双向跳转返回(`↩ B`)/角落钉住(`📌`)**、行内 2 秒刮刮乐与 3 阶防剧透习题、**遮罩自测(`M`) + 离线艾宾浩斯回炉队列 + 跨节随机辨模型抽测 + ⚡ 题眼雷达**、存档导出恢复，以及 **`--export-pdf --pdf-preset L1|L2|L3` + `--from-save` 静默一键直出薄弱急救 PDF（每节内置免翻页公式小抄 + `↑ 回目录`）** 与 **CourseHub 多章总导航（`build_course_hub.py`）**！
    - **每轮末尾强制状态锚点行** + **跨会话 `user-profile.md` 偏好持久化**。
 2. **超低 Token 架构（按需单科切片，省 ~70% Token）**
    - 八大大学学科（电气、数学、物理力学、计算机 408+DB+ML、经管商科、法学、思政人文、英语论文）独立切片为 ~350–450 token 小文件，今天学电气只读 `ee.md`；人设、习题、讲义规范均严格延迟加载。
@@ -63,9 +63,8 @@ ai-tutor/
 └── scripts/
     ├── extract_pdf_figures.py        # PDF 查目录(--toc) + 按页抽文本 + 高清原图裁剪
     ├── render_handout_pdf.py         # 教辅级 PDF/HTML 渲染（内置零网络 LaTeX 引擎 + 自动 QA）
-    ├── render_interactive_tutor.py   # 可视化互动课本编译器（分步播讲+实时聊天+单源L1/L3双出）
+    ├── render_interactive_tutor.py   # 可视化互动课本编译器（离线工作台 + L1/L3/薄弱急救PDF单源三出）
     ├── build_course_hub.py           # 多章节课程总导航与全书薄弱项汇总工作台（+ 自动 QA）
-    ├── tutor_local_server.py         # 零依赖本地 LLM HTTP/CORS 桥接（127.0.0.1:8765）
     └── qa_check_handout.py           # 自动化输出质检门禁（查 JS/DOM/锚点/LaTeX/AI腔/PDF）
 ```
 
@@ -92,20 +91,15 @@ ai-tutor/
 
 ### 3. 进阶高频玩法速查
 * **课本 × 老师 PPT × 往年真题三源对账**：把三份材料一起发给 AI，说一句“按 PPT 和真题对账标出核心死磕区和考前略过区”，会自动对齐老师讲课重点并压缩复习时间。
-* **开启网页内 `🤖 实时问学长`（零 pip 依赖本地桥接）**：
-  ```bash
-  # 支持 DEEPSEEK_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY，或直接运行本地 Ollama
-  export DEEPSEEK_API_KEY="你的API_Key"
-  python3 scripts/tutor_local_server.py --dir ./你的讲义目录 --port 8765
-  ```
-  启动后打开互动课本 HTML，右侧抽屉切到 `🤖 实时问学长` 会自动亮绿灯；不开服务端也能正常离线使用（自动一键复制上下文）。
-* **单源双出 L1/L3 PDF & 多章总导航（CourseHub）**：
+* **Harness 原生边讲边画（`▶ 继续 / ⏸ 暂停`）**：在 Antigravity / Claude Code / Cursor / 网页端直接说“开启可视化分步播讲，每次只讲 1 步”，每步出图并停住等你追问，懂了回“继续”。
+* **单源三出 PDF（L1 全解 / L3 突击 / `--from-save` 薄弱急救包）& 多章总导航**：
   ```bash
   python3 scripts/render_interactive_tutor.py --spec ch16_interactive_data.json --export-pdf 第16章_L1全解.pdf --pdf-preset L1
   python3 scripts/render_interactive_tutor.py --spec ch16_interactive_data.json --export-pdf 第16章_L3突击.pdf --pdf-preset L3
+  python3 scripts/render_interactive_tutor.py --spec ch16_interactive_data.json --from-save 你的存档.json --export-pdf 第16章_薄弱急救包.pdf
   python3 scripts/build_course_hub.py --dir ./你的讲义目录 --output ./你的讲义目录/课程总导航_CourseHub.html --course "大学物理"
   ```
-* **互动课本常用快捷键**：`Space` 白板播讲/暂停 ｜ `B` 公式跳转后一键返回原阅读处 ｜ `M` 开关遮罩自测 ｜ `Enter` 发送实时提问。
+* **互动课本常用快捷键**：`Space` 白板播讲/暂停 ｜ `B` 公式跳转后一键返回原阅读处 ｜ `M` 开关遮罩自测（PDF 阅读器返回快捷键：Mac 预览 `Cmd+[` / Win `Alt+←`）。
 
 > 更多新手分步截图级说明见 [`docs/USER_GUIDE.md`](./docs/USER_GUIDE.md)，全部脚本参数与原理见 [`docs/FULL_MANUAL.md`](./docs/FULL_MANUAL.md)。
 

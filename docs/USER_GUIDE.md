@@ -103,22 +103,14 @@ AI 会严格保留课本原始节号顺序，并在每节和开篇卡片自动�
 
 ---
 
-## 六、 3 步开启页内实时大模型对话 & 多章课程总导航（可选进阶）
+## 六、 一键导出薄弱急救 PDF & 多章课程总导航（实打实好用）
 
-### 1. 在互动课本右侧栏直连大模型（零 pip 依赖）
-互动课本默认完全离线可用；如果你想在网页里按 `⏸ 暂停` 或划词后**不用切窗口直接让大模型答疑**，另开一个终端运行内置桥接脚本即可：
-
-* **macOS / Linux**：
-  ```bash
-  export DEEPSEEK_API_KEY="你的key"   # 也支持 OPENAI_API_KEY / GEMINI_API_KEY；跑本地 Ollama 则无需设 key
-  python3 ~/.gemini/config/skills/ai-tutor/scripts/tutor_local_server.py --dir ./你的讲义目录 --port 8765
-  ```
-* **Windows (PowerShell)**：
-  ```powershell
-  $env:DEEPSEEK_API_KEY="你的key"
-  python scripts/tutor_local_server.py --dir .\你的讲义目录 --port 8765
-  ```
-启动后，互动课本右侧抽屉切到 **`🤖 实时问学长`** 会自动亮绿灯直连；如果没开服务端，前端也会自动把当前节号、停顿步骤和划选文字一键打包复制到剪贴板，粘回主 AI 窗口就能接着问。
+### 1. 用你的学习存档，静默一键导出《薄弱急救 PDF》
+在互动课本右侧栏点 **`💾 导出存档 (.json)`** 后，用下面一行命令就能自动筛出你标红/标黄的薄弱节 + 划词笔记 + 关联前置公式，静默生成一份干净的 A4 急救 PDF（同样过自动 QA）：
+```bash
+python3 scripts/render_interactive_tutor.py --spec ch16_interactive_data.json --from-save 你的存档.json --export-pdf 薄弱急救包.pdf
+```
+*(Windows 用户把 `python3` 换成 `python` 即可。)*
 
 ### 2. 学了多章以后，一键汇总成“课程总导航（CourseHub）”
 当你已经生成了好几章互动课本和 PDF，跑一行命令就能自动生成全书总入口页（跨章统计掌握度、汇总全部待回炉易忘点、展示前后章连考关系）：
@@ -161,8 +153,8 @@ python3 scripts/build_course_hub.py --dir ./你的讲义目录 --output ./你的
 * **C. Markdown 图文笔记**：适合直接拖进 Obsidian / Notion / Typora。
 * **D. 纯对话极速回忆卡**：赶时间考前 5 分钟扫一眼用。
 
-> 💡 **想在网页里一边按 `⏸ 暂停` 一边实时连着大模型追问？**
-> 另开一个终端运行 `python3 scripts/tutor_local_server.py`（填入 DeepSeek / OpenAI / Gemini API Key 或本地 Ollama），互动课本右侧抽屉的 **`🤖 实时问学长`** 会自动亮绿灯直连；不开服务端时也会自动提供“一键复制上下文问 AI”离线保底！
+> 💡 **想边聊边实时让 AI 改图、随时 `▶ 继续 / ⏸ 暂停`？**
+> 直接在当前对话窗口（Antigravity / Claude Code / Cursor / 网页端）对 AI 说一句“开启可视化分步播讲，每次只讲 1 步”，就能直接用当前 Harness 的原生画图能力边讲边停，无需折腾任何本地服务器！
 
 ### 自动生成 PDF 需要装什么环境吗？
 * **大多数电脑零配置即可用**：只要你电脑上装了 **Chrome 或 Edge 浏览器**，Agent Harness 调用内置脚本 `scripts/render_handout_pdf.py` 会自动静默生成漂亮的中文字体 PDF，**不需要装任何复杂的 Python 库**！
@@ -179,14 +171,14 @@ python3 scripts/build_course_hub.py --dir ./你的讲义目录 --output ./你的
 **Q2：我只想要一份 PDF 讲义，不想一问一答互动可以吗？**
 > 可以！直接告诉它：“我只剩 15 分钟，不要逐题提问了，用模式 3 按我的需求把这章整理成带原图和演化链的 PDF 讲义，每节留 1 道自检题盖住答案就行。”
 
-**Q3：不开 `tutor_local_server.py` 本地服务端，可视化互动课本还能用吗？**
-> 完全能用！95% 的功能（知识树、滑块仿真、分步白板播讲/暂停、公式互跳钉住、三态切换、遮罩自测、艾宾浩斯回炉、划词笔记与 PDF 导出）都是 100% 离线纯本地运行的；未开服务端时点 `💬 问这步` 会自动把上下文复制到剪贴板，粘回主对话框照样问。
+**Q3：互动课本 HTML 需要联网或开后台服务才能用吗？**
+> 完全不需要！100% 离线纯单文件运行（双击即开）。遇到哪步卡壳点 **`💬 问这步`** 或划词点问学长，会自动把当前节号、步骤和公式复制到剪贴板，直接粘回主 AI 对话框追问即可。
 
 **Q4：换电脑或者重装浏览器，互动课本里的学习进度和笔记会丢吗？**
-> 不会丢！在右侧栏点 **`💾 导出存档 (.json)`** 保存一份小文件，换到新设备打开 HTML 点 **`📂 恢复存档`** 就能秒恢复全部掌握标记、错题回炉队列和随文笔记。
+> 不会丢！在右侧栏点 **`💾 导出存档 (.json)`** 保存一份小文件，换到新设备打开 HTML 点 **`📂 恢复存档`** 就能秒恢复全部掌握标记、错题回炉队列和随文笔记，还能用 `--from-save` 直接生成薄弱急救 PDF。
 
-**Q5：导出的静态 PDF 里怎么用“公式互跳”？**
-> 用电脑 PDF 阅读器或 iPad GoodNotes / Notability 打开由 `render_interactive_tutor.py --export-pdf` 生成的 PDF，首页目录的小节名、公式快捷胶囊以及正文里的 `式 X.X` 全部是 PDF 原生页内超链接，点一下就会直接跳到对应推导位置。
+**Q5：导出的静态 PDF 里点公式跳转后怎么快速返回？**
+> 第一，每节开头已经自动附带了 **「📌 本节用到公式随手小抄」**，80% 的情况根本不用跳页；第二，如果点公式号跳去看了完整推导，每节标题右上角都有可点击的 **`↑ 回目录`**，也可以直接按阅读器原生返回键（Mac 预览 `Cmd+[` ｜ Windows/Adobe `Alt+←` ｜ GoodNotes 左上角返回）。
 
 **Q6：不同大模型用起来有差别吗？**
 > 强推理模型（如 Gemini Pro/Neon、Claude Sonnet/Opus、GPT-4o/o3、DeepSeek-R1/V3）能非常精准地遵守分步节奏和间接纠偏；如果用的是轻量小模型，建议直接把 `SKILL.md` 和 `PROMPT_SINGLE_FILE.md` 放进系统指令里，同样能大幅消除 AI 腔。

@@ -55,8 +55,8 @@ def discover_chapters(directory: Path) -> list[dict]:
         l1_pdf = ""
         l3_pdf = ""
         other_pdf = ""
-        for p in sorted(pdf_files, key=lambda x: ("v3.8" in x.name or "v3.7" in x.name, x.stat().st_mtime), reverse=True):
-            if not _matches(p.name):
+        for p in sorted(pdf_files, key=lambda x: x.stat().st_mtime, reverse=True):
+            if not _matches(p.name) or "急救" in p.name:
                 continue
             if ("L3" in p.name or "突击" in p.name) and not l3_pdf:
                 l3_pdf = p.name

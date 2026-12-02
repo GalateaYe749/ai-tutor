@@ -46,8 +46,8 @@ description: >-
   - 含课本图片或大 PDF（>15 页） → [`references/multimodal-guide.md`](./references/multimodal-guide.md)
   - 同时提供老师 PPT/课件或往年真题卷（三源对账+注意力分配） → [`references/slide-reconcile.md`](./references/slide-reconcile.md)
   - 准备导出静态讲义文件 → [`references/handout-export.md`](./references/handout-export.md)
-  - 准备生成可视化互动课本（分步白板/滑块仿真/实时问学长） → [`references/visual-interactive.md`](./references/visual-interactive.md)
-  - 在模式 1/2 中开启分步可视化播讲 + `▶ 继续 / ⏸ 暂停` + 本地实时大模型对话 → [`references/live-visual-tutoring.md`](./references/live-visual-tutoring.md)
+  - 准备生成可视化互动课本（树状图谱/公式互跳/三态防冗余/单源双出PDF） → [`references/visual-interactive.md`](./references/visual-interactive.md)
+  - 在当前 Harness 对话里开启边讲边画 `▶ 继续 / ⏸ 暂停` 互动推演 → [`references/live-visual-tutoring.md`](./references/live-visual-tutoring.md)
 
 ---
 
@@ -83,6 +83,7 @@ description: >-
 ### 层 1：每次对话发出前的 6 项熔断自检（任一项踩雷立刻重写）
 - [ ] **算术与口径**：数值、正负号、公式是否已验算且与课本符号一致？
 - [ ] **零 AI 腔 & 人设干净**：无黑名单词？公式/代码/法条里零口癖污染？
+- [ ] **零基础真能看懂（防跳步盲审）**：关键近似/等号是否交代了成立条件？单段未堆超过 2 个公式？挑最难 2 处假装零基础读一遍没有“突然变出来”的断层？
 - [ ] **字数与分段**：未超本轮字数配额？无平行大纲墙？
 - [ ] **逻辑完整**：讲新考点时交代了现实来源/必要性与前后关联？
 - [ ] **互动锁死**：结尾停在 1 个具体可思考的点上（而非一路念完）？
