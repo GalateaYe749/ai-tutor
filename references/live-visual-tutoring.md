@@ -34,7 +34,7 @@
 
 | 当前运行环境 | 推荐可视化渲染方式 | 体验特点 |
 | :--- | :--- | :--- |
-| **Antigravity** | 优先调用内置 `generative_ui` 渲染轻量单步交互 HTML/SVG 卡片（可带 1–2 个小滑块） | 真正在聊天流里边讲边画、随时按你的追问当场改图 |
+| **Antigravity** | **强制优先调用内置 `generative_ui` 渲染内联 `<agent-embed>` 交互组件**（顶部 SVG 树状进度图 + 底部实时 `<canvas>`/SVG 图示与 1 行精简控件），禁止用粗糙 ASCII 字符画替代 | 真正在聊天流里渲染清晰的知识树与交互图，支持随时按追问当场改图 |
 | **Claude Code / Cursor / Codex / Gemini CLI** | 输出干净内联 SVG / 轻量单步 HTML 预览文件，或在终端用简洁 ASCII 示意框图推进 | 零额外服务依赖，每步停住等你回 `继续` 或提问 |
 | **网页端（Claude / ChatGPT / Gemini / DeepSeek）** | 借用 Artifacts / Canvas / 代码块 SVG 输出单步图板 + 控制条 | 无需本地脚本，复制 `PROMPT_SINGLE_FILE.md` 即可直接跑 |
 
