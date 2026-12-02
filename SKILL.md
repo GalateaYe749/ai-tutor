@@ -7,7 +7,8 @@ description: >-
   everyday Q&A, casual concept explanations, or ordinary PDF/document reading.
   When explicitly invoked, turns textbooks, notes, PPTs, and past exams into
   step-by-step university tutoring or illustrated HTML/PDF/Markdown study handouts
-  across 8 disciplines, enforcing anti-AI-speak rules and automated QA.
+  across 12 disciplines (including engineering majors), enforcing anti-AI-speak
+  rules and automated QA.
 ---
 
 # AI Tutor（大学生全学科双模式教学与教辅生成 Skill）
@@ -36,7 +37,7 @@ description: >-
 
 - **每次开场只读 2 个文件**：
   1. 选定模式（`1` → [`references/sprint-mode.md`](./references/sprint-mode.md)｜`2` → [`references/deep-mode.md`](./references/deep-mode.md)｜`3` → [`references/handout-export.md`](./references/handout-export.md)｜`4` 可视化互动课本 → [`references/visual-interactive.md`](./references/visual-interactive.md)）
-  2. **仅读当前那 1 个学科切片**：[`references/subjects/`](./references/subjects/) 下的 `ee.md`（电气）/ `math.md`（数学）/ `physics.md`（物理力学）/ `cs.md`（计算机）/ `econ.md`（经管）/ `law.md`（法学）/ `humanities.md`（思政人文）/ `english.md`（英语论文）
+  2. **仅读当前那 1 个学科切片**：[`references/subjects/`](./references/subjects/) 下的 `ee.md`（电气电子）/ `math.md`（数学）/ `physics.md`（物理力学）/ `cs.md`（计算机）/ `energy_env.md`（能源与环境）/ `mechanical.md`（机械与智能制造）/ `chem_mat.md`（化工与材料）/ `civil.md`（土木建筑水利）/ `econ.md`（经管）/ `law.md`（法学）/ `humanities.md`（思政人文）/ `english.md`（英语论文）
 - **延迟加载（用到该环节才读，开场禁读）**：
   - 选了非默认人设或切人设 → [`references/personas.md`](./references/personas.md)
   - 需核对完整 AI 腔黑名单或降维补救 → [`references/plain-language-spec.md`](./references/plain-language-spec.md)
