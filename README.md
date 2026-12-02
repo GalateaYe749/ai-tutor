@@ -73,11 +73,41 @@ ai-tutor/
 
 ## 快速接入指南（跨 Harness & 跨模型）
 
+### 1. 安装（10 秒克隆）
 * **Antigravity**：`git clone https://github.com/GalateaYe749/ai-tutor.git ~/.gemini/config/skills/ai-tutor`
-* **Claude Code**：`git clone https://github.com/GalateaYe749/ai-tutor.git ~/.claude/skills/ai-tutor`（或 `.claude/skills/ai-tutor`）
+* **Claude Code**：`git clone https://github.com/GalateaYe749/ai-tutor.git ~/.claude/skills/ai-tutor`（或项目级 `.claude/skills/ai-tutor`）
 * **Cursor**：`git clone https://github.com/GalateaYe749/ai-tutor.git .cursor/skills/ai-tutor`
 * **Codex / Gemini CLI / 其他 Harness**：将 `ai-tutor/` 放到对应 `skills/` 目录即可自动发现 `SKILL.md`
 * **网页版大模型（ChatGPT / Claude / Gemini / DeepSeek / Qwen）**：直接复制 [`PROMPT_SINGLE_FILE.md`](./PROMPT_SINGLE_FILE.md) 分隔线后的内容粘贴为系统指令即可。
+
+### 2. 30 秒选模式 + 一句话开场示范
+把课本 PDF / 拍照截图 / PPT / 往年真题直接发给 AI，按你的场景抄下面任意一句就行（也可以只发一句“教我一下”让它弹出编号引导卡）：
+
+| 模式 | 最适合谁 | 一句话开场示范 |
+| :---: | :--- | :--- |
+| **`1` 突击考试** | 临考抱佛脚、几小时稳拿分 | “用 ai-tutor 模式 1 突击这章，我剩 2 小时考试，最后整理成 PDF 讲义。” |
+| **`2` 平时深学** | 想彻底吃透原理并能迁移做难题 | “用 ai-tutor 模式 2 带我把这节学透，零基础，中间可以随时让我停下来问。” |
+| **`3` 直出讲义** | 不想逐题问答，先拿定制 PDF 自己看 | “用 ai-tutor 模式 3 先按课本原序亮菜单，我点完精讲/概览/跳过再出 PDF。” |
+| **`4` 可视化课本** | 想边看知识树、滑块实验、公式互跳边自学 | “用 ai-tutor 模式 4 把这章做成可视化互动课本，顺便出 L1 全解和 L3 突击两版 PDF。” |
+
+### 3. 进阶高频玩法速查
+* **课本 × 老师 PPT × 往年真题三源对账**：把三份材料一起发给 AI，说一句“按 PPT 和真题对账标出核心死磕区和考前略过区”，会自动对齐老师讲课重点并压缩复习时间。
+* **开启网页内 `🤖 实时问学长`（零 pip 依赖本地桥接）**：
+  ```bash
+  # 支持 DEEPSEEK_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY，或直接运行本地 Ollama
+  export DEEPSEEK_API_KEY="你的API_Key"
+  python3 scripts/tutor_local_server.py --dir ./你的讲义目录 --port 8765
+  ```
+  启动后打开互动课本 HTML，右侧抽屉切到 `🤖 实时问学长` 会自动亮绿灯；不开服务端也能正常离线使用（自动一键复制上下文）。
+* **单源双出 L1/L3 PDF & 多章总导航（CourseHub）**：
+  ```bash
+  python3 scripts/render_interactive_tutor.py --spec ch16_interactive_data.json --export-pdf 第16章_L1全解.pdf --pdf-preset L1
+  python3 scripts/render_interactive_tutor.py --spec ch16_interactive_data.json --export-pdf 第16章_L3突击.pdf --pdf-preset L3
+  python3 scripts/build_course_hub.py --dir ./你的讲义目录 --output ./你的讲义目录/课程总导航_CourseHub.html --course "大学物理"
+  ```
+* **互动课本常用快捷键**：`Space` 白板播讲/暂停 ｜ `B` 公式跳转后一键返回原阅读处 ｜ `M` 开关遮罩自测 ｜ `Enter` 发送实时提问。
+
+> 更多新手分步截图级说明见 [`docs/USER_GUIDE.md`](./docs/USER_GUIDE.md)，全部脚本参数与原理见 [`docs/FULL_MANUAL.md`](./docs/FULL_MANUAL.md)。
 
 ## 理论与教辅设计参考
 
