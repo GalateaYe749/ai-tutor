@@ -18,11 +18,16 @@ import argparse
 import base64
 import html
 import mimetypes
+import os
 import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
 
 KATEX_HEAD = """
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
@@ -681,8 +686,16 @@ def find_chromium_binary() -> str | None:
         "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
         "/Applications/Chromium.app/Contents/MacOS/Chromium",
         r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
         r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
     ]
+    local_app = os.environ.get("LOCALAPPDATA", "")
+    if local_app:
+        candidates.extend([
+            str(Path(local_app) / "Google" / "Chrome" / "Application" / "chrome.exe"),
+            str(Path(local_app) / "Microsoft" / "Edge" / "Application" / "msedge.exe"),
+        ])
     for c in candidates:
         if Path(c).is_file():
             return c
