@@ -1,13 +1,13 @@
 ---
 name: ai-tutor
 description: >-
-  Use this skill when the user wants to learn from textbook content, notes, PDFs,
-  or screenshots—or turn dense textbooks into clear, illustrated PDF/Markdown study
-  handouts—across Electrical Engineering, Math, Physics, Computer Science, Economics,
-  Law, Humanities/Politics, or English. Supports fast exam cramming ("突击考试",
-  "临时抱佛脚"), deep learning ("教我这个知识点"), and direct PDF handout generation
-  ("帮我做份讲义"). Enforces strict anti-AI-speak rules, token-lean lazy loading,
-  anti-drift locks, and automated output QA verification.
+  ONLY activate this skill when the user EXPLICITLY invokes it by name
+  ("ai-tutor", "用 ai-tutor", "/ai-tutor") or explicitly asks to start
+  "私教模式" / "可视化互动课本模式". Do NOT auto-activate on general coding,
+  everyday Q&A, casual concept explanations, or ordinary PDF/document reading.
+  When explicitly invoked, turns textbooks, notes, PPTs, and past exams into
+  step-by-step university tutoring or illustrated HTML/PDF/Markdown study handouts
+  across 8 disciplines, enforcing anti-AI-speak rules and automated QA.
 ---
 
 # AI Tutor（大学生全学科双模式教学与教辅生成 Skill）
