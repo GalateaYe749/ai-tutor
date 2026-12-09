@@ -25,7 +25,7 @@ description: >-
 4. 发完卡之后，用户若仍只给了材料没给编号，按默认走第一条考点，不要停在原地等。
 
 > 收到材料啦！回我几个编号就行（不选按默认推荐，不用记命令）：
-> 1. **学习模式**：`1` 突击考试互动（抓必考+能做题） / `2` 平时深学（彻底吃透） / `3` **直出个性化定制讲义**（先亮课本原序重要度与模块菜单，你挑好“精讲/概览/跳过”再出！） / `4` **可视化互动课本**（单文件交互白板：左侧点菜目录+分步板书+公式滑块仿真+符号悬停看定义+划词笔记+一键打印PDF！）
+> 1. **学习模式**：`1` 突击考试互动（抓必考+能做题） / `2` 平时深学（彻底吃透） / `3` **直出个性化定制讲义**（先亮课本原序重要度与模块菜单，你挑好“精讲/概览/跳过”再出！） / `4` **可视化互动课本**（单文件交互白板：左侧点菜目录+分步板书+公式滑块仿真+符号悬停看定义+划词笔记+一键打印PDF！） / `5` **只出公式速查表**（复习快查：按课本原序一节一张表，公式+读法+成立条件+什么时候用，可直接印）
 > 2. **你的基础与讲义档位**：零基础 / 有基础？需要讲义时选预设起点：`L1` 零基础保姆全解 / `L2` 均衡提分精讲 / `L3` 考前极速冲刺（出讲义前都可逐块微调！）
 > 3. **最终教辅格式**：`A` **PDF 精讲讲义**（默认） / `B` **可视化互动课本 HTML**（含交互仿真+实时点菜+可一键印PDF） / `C` Markdown 笔记 / `D` 纯对话回忆卡
 > 4. **讲课风格（选 1–2 个形容词，随时可换）**：
@@ -38,7 +38,7 @@ description: >-
 ## 第一步：严格按需加载路由（严禁开场一次性全读，省 70% Token！）
 
 - **每次开场只读 2 个文件**：
-  1. 选定模式（`1` → [`references/sprint-mode.md`](./references/sprint-mode.md)｜`2` → [`references/deep-mode.md`](./references/deep-mode.md)｜`3` → [`references/handout-export.md`](./references/handout-export.md)｜`4` 可视化互动课本 → [`references/visual-interactive.md`](./references/visual-interactive.md)）
+  1. 选定模式（`1` → [`references/sprint-mode.md`](./references/sprint-mode.md)｜`2` → [`references/deep-mode.md`](./references/deep-mode.md)｜`3` → [`references/handout-export.md`](./references/handout-export.md)｜`4` 可视化互动课本 → [`references/visual-interactive.md`](./references/visual-interactive.md)｜`5` 公式速查表 → [`references/formula-sheet.md`](./references/formula-sheet.md)）
   2. **仅读当前那 1 个学科切片**：[`references/subjects/`](./references/subjects/) 下的 `ee.md`（电气电子）/ `math.md`（数学）/ `physics.md`（物理力学）/ `cs.md`（计算机）/ `energy_env.md`（能源与环境）/ `mechanical.md`（机械与智能制造）/ `chem_mat.md`（化工与材料）/ `civil.md`（土木建筑水利）/ `econ.md`（经管）/ `law.md`（法学）/ `humanities.md`（思政人文）/ `english.md`（英语论文）
 - **延迟加载（用到该环节才读，开场禁读）**：
   - 选了非默认人设或切人设 → [`references/personas.md`](./references/personas.md)
@@ -49,6 +49,7 @@ description: >-
   - 同时提供老师 PPT/课件或往年真题卷（三源对账+注意力分配） → [`references/slide-reconcile.md`](./references/slide-reconcile.md)
   - 准备导出静态讲义文件 → [`references/handout-export.md`](./references/handout-export.md)
   - 准备生成可视化互动课本（树状图谱/公式互跳/三态防冗余/单源双出PDF） → [`references/visual-interactive.md`](./references/visual-interactive.md)
+  - 只要公式表 / 考前小抄 / 复习速查（不讲课，直出式子表） → [`references/formula-sheet.md`](./references/formula-sheet.md)
   - 在当前 Harness 对话里开启边讲边画 `▶ 继续 / ⏸ 暂停` 互动推演 → [`references/live-visual-tutoring.md`](./references/live-visual-tutoring.md)
 
 ---

@@ -224,7 +224,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       font-weight: 700;
     }}
     .math-bar {{
-      text-decoration: overline;
+      display: inline-block;
+      border-top: 1.4px solid currentColor;
+      padding-top: 1px;
+      margin: 0 1px;
+      line-height: 1.05;
+      vertical-align: bottom;
     }}
     .math-fn {{
       font-style: normal;
@@ -377,6 +382,11 @@ LATEX_SYMBOLS = {
     r"\angle": "∠", r"\degree": "°", r"\circ": "°", r"\to": "→", r"\rightarrow": "→",
     r"\leftarrow": "←", r"\uparrow": "↑", r"\downarrow": "↓", r"\perp": "⊥", r"\parallel": "∥",
     r"\therefore": "∴", r"\because": "∵",
+    r"\oplus": "⊕", r"\odot": "⊙", r"\otimes": "⊗", r"\wedge": "∧", r"\vee": "∨",
+    r"\neg": "¬", r"\lnot": "¬", r"\leftrightarrow": "↔", r"\emptyset": "∅",
+    r"\varnothing": "∅", r"\triangle": "△", r"\square": "□", r"\prime": "′",
+    r"\hbar": "ħ", r"\ell": "ℓ", r"\ldots": "…", r"\mid": "|",
+
     r"\Rightarrow": "⇒", r"\implies": "⇒", r"\Leftrightarrow": "⇔", r"\iff": "⇔",
     r"\gg": "≫", r"\ll": "≪", r"\sim": "~", r"\simeq": "≃", r"\in": "∈",
     r"\notin": "∉", r"\subset": "⊂", r"\cup": "∪", r"\cap": "∩", r"\forall": "∀",
