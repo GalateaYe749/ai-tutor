@@ -23,6 +23,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 for _stream in (sys.stdout, sys.stderr):
@@ -713,16 +714,44 @@ def render_pdf(html_path: Path, pdf_path: Path, wait_js: bool) -> bool:
             "--headless=new",
             "--disable-gpu",
             "--no-pdf-header-footer",
+            "--disable-crash-reporter",
+            "--disable-breakpad",
+            # Headless Chrome aborts with SIGTRAP under macOS App Sandbox /
+            # container file policies (crashpad cannot write); the renderer
+            # sandbox must be off for PDF export to complete there.
+            "--no-sandbox",
         ]
+        profile_dir = None
+        for factory in (lambda: tempfile.mkdtemp(prefix="ai-tutor-chrome-"),
+                        lambda: str(Path(tempfile.gettempdir()) / f"ai-tutor-chrome-{os.getpid()}")):
+            try:
+                candidate = Path(factory())
+                candidate.mkdir(parents=True, exist_ok=True)
+                profile_dir = str(candidate)
+                break
+            except Exception:
+                continue
+        if profile_dir:
+            cmd.append(f"--user-data-dir={profile_dir}")
         if wait_js:
             cmd.append("--virtual-time-budget=5000")
         cmd.extend([f"--print-to-pdf={pdf_path}", html_path.as_uri()])
         try:
-            subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            proc = subprocess.run(
+                cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True
+            )
             if pdf_path.is_file() and pdf_path.stat().st_size > 0:
                 return True
-        except Exception:
-            pass
+            tail = (proc.stderr or "").strip().splitlines()[-1:] if proc.stderr else []
+            print(f"[WARN] Chrome printed no PDF: {' '.join(tail)}", file=sys.stderr)
+        except Exception as exc:
+            detail = ""
+            if isinstance(exc, subprocess.CalledProcessError) and exc.stderr:
+                detail = str(exc.stderr).strip().splitlines()[-1]
+            print(f"[WARN] Headless Chrome failed: {detail or exc}", file=sys.stderr)
+        finally:
+            if profile_dir:
+                shutil.rmtree(profile_dir, ignore_errors=True)
 
     try:
         from weasyprint import HTML  # type: ignore
